@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuvioWarped: launcher banner with the WARP badge. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@mipmap/banner_arctic_blue" />
+    <item
+        android:drawable="@drawable/warp_badge"
+        android:gravity="top|end"
+        android:width="56dp"
+        android:height="32dp"
+        android:top="8dp"
+        android:right="8dp" />
+</layer-list>

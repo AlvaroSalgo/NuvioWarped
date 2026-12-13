@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuvioWarped: small orange WARP badge (lightning bolt) drawn over the launcher banners. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="32dp"
+    android:viewportWidth="56"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="#F48120"
+        android:pathData="M8,0h40a8,8 0,0 1,8 8v16a8,8 0,0 1,-8 8h-40a8,8 0,0 1,-8 -8v-16a8,8 0,0 1,8 -8z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31,4L19,18h8l-3,10l13,-15h-8z" />
+</vector>

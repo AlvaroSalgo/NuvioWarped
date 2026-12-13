@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuvioWarped -->
+<resources>
+    <string name="warp_subtitle">Envía el tráfico de Nuvio por Cloudflare WARP para saltar bloqueos de la red. Solo afecta a esta app.</string>
+    <string name="warp_enable">Usar WARP</string>
+    <string name="warp_state_off">Desactivado</string>
+    <string name="warp_state_connecting">Conectando…</string>
+    <string name="warp_state_on">Conectado</string>
+    <string name="warp_state_failed">No se pudo conectar; se usa conexión directa</string>
+    <string name="warp_playback">Reproducción por WARP</string>
+    <string name="warp_playback_subtitle">Los reproductores integrados (ExoPlayer y mpv) cargan el vídeo por WARP. Desactívalo si un 4K va a tirones. Los reproductores externos siempre van directos.</string>
+    <string name="warp_test">Probar WARP</string>
+    <string name="warp_test_subtitle">Comprueba con Cloudflare que el tráfico sale por WARP</string>
+    <string name="warp_testing">Probando…</string>
+    <string name="warp_test_not_connected">WARP no está conectado</string>
+    <string name="warp_bypass">Dominios directos</string>
+    <string name="warp_bypass_subtitle">Ninguno. Las direcciones de la red local siempre van directas.</string>
+    <string name="warp_bypass_dialog_subtitle">Dominios que no pasan por WARP, separados por comas. Incluye sus subdominios.</string>
+    <string name="warp_log">Registro de WARP</string>
+    <string name="warp_log_subtitle">Últimos mensajes de conexión, para diagnosticar problemas</string>
+    <string name="warp_failed_toast">WARP no pudo conectar. Nuvio usa conexión directa.</string>
+</resources>

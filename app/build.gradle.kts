@@ -188,6 +188,10 @@ android {
     productFlavors {
         create("full") {
             dimension = "distribution"
+            // NuvioWarped: own package (installs next to official Nuvio) and updates from the fork's releases.
+            applicationIdSuffix = ".warp"
+            buildConfigField("String", "GITHUB_OWNER", "\"AlvaroSalgo\"")
+            buildConfigField("String", "GITHUB_REPO", "\"NuvioWarped\"")
             buildConfigField("boolean", "FEATURE_PLUGINS_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", "true")
             buildConfigField("boolean", "FEATURE_IN_APP_TRAILERS_ENABLED", "true")
@@ -339,6 +343,7 @@ android {
         getByName("main") {
             jniLibs.srcDirs("src/main/jniLibs")
             jniLibs.srcDir(layout.buildDirectory.dir("generated/usenet/jniLibs"))
+            jniLibs.srcDir(layout.buildDirectory.dir("generated/warp/jniLibs")) // NuvioWarped
             assets.srcDir(rootProject.file("native/usenet/licenses"))
         }
     }
@@ -652,3 +657,4 @@ dependencies {
 extra["usenetSdkDirectory"] = android.sdkDirectory.absolutePath
 extra["usenetNdkVersion"] = android.ndkVersion
 apply(from = rootProject.file("native/usenet/android.gradle.kts"))
+apply(from = rootProject.file("native/warp/android.gradle.kts")) // NuvioWarped

@@ -1,10 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Lets the in-app updater install its own updates without a confirmation screen on Android 12+. -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
-    <application>
+    <application
+        android:banner="@drawable/warp_banner"
+        android:label="@string/warp_app_name"
+        tools:replace="android:banner,android:label">
+        <!-- NuvioWarped: own name and badged banners for every launcher icon theme. -->
+        <activity
+            android:name="com.nuvio.tv.launcher.AppIconDefault"
+            android:banner="@drawable/warp_banner"
+            android:label="@string/warp_app_name"
+            tools:replace="android:banner,android:label" />
+        <activity
+            android:name="com.nuvio.tv.launcher.AppIconArcticBlue"
+            android:banner="@drawable/warp_banner_arctic_blue"
+            android:label="@string/warp_app_name"
+            tools:replace="android:banner,android:label" />
+        <activity
+            android:name="com.nuvio.tv.launcher.AppIconEmerald"
+            android:banner="@drawable/warp_banner_emerald"
+            android:label="@string/warp_app_name"
+            tools:replace="android:banner,android:label" />
+        <activity
+            android:name="com.nuvio.tv.launcher.AppIconRoseGold"
+            android:banner="@drawable/warp_banner_rose_gold"
+            android:label="@string/warp_app_name"
+            tools:replace="android:banner,android:label" />
+        <activity
+            android:name="com.nuvio.tv.launcher.AppIconCopper"
+            android:banner="@drawable/warp_banner_copper"
+            android:label="@string/warp_app_name"
+            tools:replace="android:banner,android:label" />
+        <activity
+            android:name="com.nuvio.tv.launcher.AppIconGraphite"
+            android:banner="@drawable/warp_banner_graphite"
+            android:label="@string/warp_app_name"
+            tools:replace="android:banner,android:label" />
         <service
             android:name=".updater.UpdateJobService"
             android:exported="false"
