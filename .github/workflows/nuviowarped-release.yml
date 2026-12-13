@@ -1,0 +1,163 @@
+# NuvioWarped: mirrors each NuvioTV release with Cloudflare WARP added.
+#
+# Every 6 hours (or by hand) it takes the newest published NuvioMedia/NuvioTV release, replays the
+# WARP commits of the `warp` branch on top of that release's tag, builds the signed full-flavor
+# APKs and publishes them as a release with the same tag, so the in-app updater picks it up.
+# The WARP commits are those between the newest upstream tag that `warp` contains and `warp`.
+# Nothing is pushed but the release tag, which points at `warp` (the default branch): the built
+# commit itself is never pushed, because GITHUB_TOKEN may not push commits that change workflows.
+# If the WARP commits stop applying cleanly, rebase `warp` onto the new upstream tag by hand.
+#
+# Secrets: NUVIO_RELEASE_KEYSTORE_BASE64, NUVIO_RELEASE_KEY_ALIAS, NUVIO_RELEASE_KEY_PASSWORD,
+# NUVIO_RELEASE_STORE_PASSWORD (required); LOCAL_PROPERTIES_BASE64 (optional API keys).
+name: NuvioWarped release
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Upstream tag to build (empty = newest published release)
+        required: false
+        type: string
+      force:
+        description: Rebuild even if a release for the tag already exists
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nuviowarped-release
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: NuvioMedia/NuvioTV
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEYSTORE_BASE64: ${{ secrets.NUVIO_RELEASE_KEYSTORE_BASE64 }}
+      NUVIO_RELEASE_KEY_ALIAS: ${{ secrets.NUVIO_RELEASE_KEY_ALIAS }}
+      NUVIO_RELEASE_KEY_PASSWORD: ${{ secrets.NUVIO_RELEASE_KEY_PASSWORD }}
+      NUVIO_RELEASE_STORE_PASSWORD: ${{ secrets.NUVIO_RELEASE_STORE_PASSWORD }}
+      LOCAL_PROPERTIES_BASE64: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
+    steps:
+      - name: Check out warp
+        uses: actions/checkout@v6
+        with:
+          ref: warp
+          fetch-depth: 0
+
+      - name: Pick the upstream release
+        id: pick
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [[ -n "${INPUT_TAG}" ]]; then
+            tag="${INPUT_TAG}"
+          else
+            tag="$(gh api "repos/${UPSTREAM}/releases?per_page=20" -q '[.[] | select(.draft | not)][0].tag_name')"
+          fi
+          [[ -n "${tag}" ]] || { echo "No upstream release found." >&2; exit 1; }
+          prerelease="$(gh api "repos/${UPSTREAM}/releases/tags/${tag}" -q .prerelease)"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "prerelease=${prerelease}" >> "$GITHUB_OUTPUT"
+          if [[ "${FORCE}" != "true" ]] && gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "Release ${tag} already exists; nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check signing secrets
+        if: steps.pick.outputs.skip == 'false'
+        run: |
+          for name in KEYSTORE_BASE64 NUVIO_RELEASE_KEY_ALIAS NUVIO_RELEASE_KEY_PASSWORD NUVIO_RELEASE_STORE_PASSWORD; do
+            [[ -n "${!name}" ]] || { echo "Missing secret for ${name}. See the NuvioWarped README." >&2; exit 1; }
+          done
+
+      - name: Replay the WARP commits on the release tag
+        if: steps.pick.outputs.skip == 'false'
+        id: replay
+        env:
+          TAG: ${{ steps.pick.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "https://github.com/${UPSTREAM}.git"
+          # Upstream tags win over same-named tags of this fork (those point at our builds).
+          git fetch --force --tags upstream
+          base="$(git describe --tags --abbrev=0 --exclude '*-warp*' warp)"
+          echo "WARP commits on top of ${base}:"
+          git log --oneline "${base}..warp"
+          git checkout -q -B build "refs/tags/${TAG}"
+          if ! git cherry-pick "${base}..warp"; then
+            echo "::error::The WARP changes conflict with ${TAG}. Resolve by rebasing the warp branch onto ${TAG} by hand."
+            git cherry-pick --abort || true
+            exit 1
+          fi
+          echo "warp_sha=$(git rev-parse warp)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java
+        if: steps.pick.outputs.skip == 'false'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Go
+        if: steps.pick.outputs.skip == 'false'
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: native/warp/go.mod
+          cache-dependency-path: native/warp/go.sum
+
+      - name: Set up Gradle
+        if: steps.pick.outputs.skip == 'false'
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install the NDK
+        if: steps.pick.outputs.skip == 'false'
+        run: |
+          ndk="$(sed -nE 's/^\s*ndkVersion\s*=\s*"([^"]+)".*/\1/p' app/build.gradle.kts | head -1)"
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;${ndk}" > /dev/null
+
+      - name: Configure signing and API keys
+        if: steps.pick.outputs.skip == 'false'
+        run: |
+          printf '%s' "${KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/release.jks"
+          echo "NUVIO_RELEASE_STORE_FILE=${RUNNER_TEMP}/release.jks" >> "$GITHUB_ENV"
+          if [[ -n "${LOCAL_PROPERTIES_BASE64}" ]]; then
+            printf '%s' "${LOCAL_PROPERTIES_BASE64}" | base64 --decode > local.properties
+            sed -i -E '/^[[:space:]]*(sdk\.dir|NUVIO_RELEASE_[A-Z_]+)[[:space:]]*=/d' local.properties
+          fi
+
+      - name: Build the full release APKs
+        if: steps.pick.outputs.skip == 'false'
+        run: ./gradlew :app:assembleFullRelease --stacktrace
+
+      - name: Publish the release
+        if: steps.pick.outputs.skip == 'false'
+        env:
+          TAG: ${{ steps.pick.outputs.tag }}
+          PRERELEASE: ${{ steps.pick.outputs.prerelease }}
+          WARP_SHA: ${{ steps.replay.outputs.warp_sha }}
+        run: |
+          out=app/build/outputs/apk/full/release
+          mkdir -p dist
+          for abi in armeabi-v7a arm64-v8a universal; do
+            cp "${out}/app-full-${abi}-release.apk" "dist/NuvioWarped-${TAG}-${abi}.apk"
+          done
+          gh release delete "${TAG}" -R "${GITHUB_REPOSITORY}" --yes --cleanup-tag 2>/dev/null || true
+          notes="NuvioTV [${TAG}](https://github.com/${UPSTREAM}/releases/tag/${TAG}) with Cloudflare WARP built in (Settings > Advanced > Cloudflare WARP). WARP changes from \`warp\` at ${WARP_SHA:0:9}."
+          args=(--title "Nuvio WARP ${TAG}" --notes "${notes}" --target "${WARP_SHA}")
+          [[ "${PRERELEASE}" == "true" ]] && args+=(--prerelease) || args+=(--latest)
+          gh release create "${TAG}" -R "${GITHUB_REPOSITORY}" "${args[@]}" dist/*.apk
