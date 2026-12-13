@@ -128,6 +128,7 @@ class CloudflareKiller : Interceptor {
         if (!trySolveWithSavedCookies(request)) {
             Log.d(TAG, "Loading webview to solve cloudflare for ${request.url}")
             try {
+                com.nuvio.tv.core.warp.WarpWebView.prepareBlocking() // NuvioWarped
                 WebViewResolver(
                     interceptUrl = Regex(".^"),
                     userAgent = null,

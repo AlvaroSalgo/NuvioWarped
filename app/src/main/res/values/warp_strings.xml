@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NuvioWarped -->
+<resources>
+    <string name="warp_app_name">Nuvio WARP</string>
+    <string name="warp_title">Cloudflare WARP</string>
+    <string name="warp_subtitle">Routes Nuvio\'s traffic through Cloudflare WARP to get past network blocks. Only this app is affected.</string>
+    <string name="warp_enable">Use WARP</string>
+    <string name="warp_state_off">Off</string>
+    <string name="warp_state_connecting">Connecting…</string>
+    <string name="warp_state_on">Connected</string>
+    <string name="warp_state_failed">Could not connect, using a direct connection</string>
+    <string name="warp_playback">Playback through WARP</string>
+    <string name="warp_playback_subtitle">Built-in players (ExoPlayer and mpv) stream through WARP. Turn off if 4K stutters. External players always connect directly.</string>
+    <string name="warp_test">Test WARP</string>
+    <string name="warp_test_subtitle">Checks with Cloudflare that traffic leaves through WARP</string>
+    <string name="warp_testing">Testing…</string>
+    <string name="warp_test_not_connected">WARP is not connected</string>
+    <string name="warp_bypass">Direct domains</string>
+    <string name="warp_bypass_subtitle">None. Local network addresses always connect directly.</string>
+    <string name="warp_bypass_dialog_subtitle">Domains that skip WARP, separated by commas. Subdomains are included.</string>
+    <string name="warp_log">WARP log</string>
+    <string name="warp_log_subtitle">Recent connection messages, for troubleshooting</string>
+    <string name="warp_failed_toast">WARP could not connect. Nuvio is using a direct connection.</string>
+</resources>

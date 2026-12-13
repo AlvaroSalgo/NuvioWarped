@@ -453,6 +453,8 @@ fun AdvancedSettingsContent(
             }
         }
 
+        item(key = "warp_settings") { WarpSettingsCard(modifier = Modifier.fillMaxWidth()) } // NuvioWarped
+
         item(key = "performance_settings") {
             SettingsGroupCard(
                 modifier = Modifier.fillMaxWidth(),

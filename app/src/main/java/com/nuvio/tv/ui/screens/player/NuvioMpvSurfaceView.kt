@@ -93,6 +93,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
             return
         }
         applyHeaders(headers)
+        mpv.setPropertyString("http-proxy", com.nuvio.tv.core.warp.WarpManager.mpvProxyFor(url)) // NuvioWarped
         markMediaRequested(url)
         val startOption = startPositionMs
             .takeIf { it > 0L }
@@ -166,6 +167,7 @@ class NuvioMpvSurfaceView @JvmOverloads constructor(
         ensureInitialized()
         val requestKey = buildMediaRequestKey(url = url, headers = headers)
         applyHeaders(headers)
+        mpv.setPropertyString("http-proxy", com.nuvio.tv.core.warp.WarpManager.mpvProxyFor(url)) // NuvioWarped
         markMediaRequested(url)
         pendingInitialMediaUrl = null
         pendingInitialStartOption = null
